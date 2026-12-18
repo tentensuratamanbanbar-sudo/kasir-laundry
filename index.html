@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Kasir & Nota Digital Laundry</title>
+<style>
+  :root {
+    --primary: #1d4ed8;
+    --primary-dark: #1e40af;
+    --success: #15803d;
+    --success-bg: #dcfce7;
+    --warning: #b45309;
+    --warning-bg: #fef3c7;
+    --danger: #b91c1c;
+    --danger-bg: #fee2e2;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #475569;
+    --border: #cbd5e1;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  body { background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.45; padding-bottom: 88px; }
+  .app-container { max-width: 540px; margin: 0 auto; min-height: 100vh; background: var(--bg); }
+  
+  /* Header */
+  .header { background: linear-gradient(135deg, #1e3a8a, #2563eb); color: #fff; padding: 16px; border-bottom-left-radius: 20px; border-bottom-right-radius: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+  .header-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .store-name { font-size: 19px; font-weight: 800; letter-spacing: 0.3px; }
+  .store-addr { font-size: 13px; opacity: 0.9; margin-top: 2px; }
+  .btn-install { background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.5); color: #fff; padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+  
+  .summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
+  .sum-card { background: rgba(255,255,255,0.14); padding: 10px 8px; border-radius: 12px; text-align: center; }
+  .sum-label { font-size: 11px; text-transform: uppercase; opacity: 0.9; font-weight: 600; }
+  .sum-val { font-size: 15px; font-weight: 800; margin-top: 3px; word-break: break-word; }
+
+  /* Sections */
+  .section { display: none; padding: 14px; }
+  .section.active { display: block; }
+  .card { background: var(--card); border-radius: 16px; padding: 16px; margin-bottom: 14px; box-shadow: 0 2px 6px rgba(0,0,0,0.05); border: 1px solid #e2e8f0; }
+  .card-title { font-size: 17px; font-weight: 800; margin-bottom: 12px; color: #1e293b; border-bottom: 2px solid #f1f5f9; padding-bottom: 8px; }
+
+  /* Form Elements */
+  .form-group { margin-bottom: 14px; }
+  label { display: block; font-size: 14px; font-weight: 700; margin-bottom: 6px; color: #334155; }
+  input[type="text"], input[type="tel"], input[type="number"], select, textarea {
+    width: 100%; padding: 13px 14px; font-size: 16px; border: 2px solid var(--border); border-radius: 12px; background: #fff; color: var(--text); outline: none;
+  }
+  input:focus, select:focus { border-color: var(--primary); }
+
+  /* Service Pills */
+  .service-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .srv-btn {
+    border: 2px solid var(--border); background: #f8fafc; border-radius: 12px; padding: 12px 10px; text-align: left; cursor: pointer; transition: 0.15s;
+  }
+  .srv-btn.selected { border-color: var(--primary); background: #eff6ff; box-shadow: 0 0 0 2px rgba(29,78,216,0.15); }
+  .srv-name { font-size: 14px; font-weight: 800; color: #0f172a; }
+  .srv-price { font-size: 13px; color: var(--primary); font-weight: 700; margin-top: 3px; }
+
+  /* Quick Weight Buttons */
+  .qty-row { display: flex; gap: 8px; align-items: center; }
+  .qty-row input { flex: 1; font-size: 20px; font-weight: 800; text-align: center; }
+  .quick-btns { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 8px; }
+  .q-btn {
+    padding: 11px 4px; font-size: 14px; font-weight: 800; border: 1px solid #93c5fd; background: #eff6ff; color: #1d4ed8; border-radius: 10px; cursor: pointer;
+  }
+  .q-btn.reset { background: #fee2e2; border-color: #fca5a5; color: #b91c1c; }
+
+  /* Choice Buttons (Radio style) */
+  .choice-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .choice-row.two { grid-template-columns: repeat(2, 1fr); }
+  .ch-btn {
+    padding: 12px 8px; border: 2px solid var(--border); background: #fff; border-radius: 12px; font-size: 14px; font-weight: 800; text-align: center; cursor: pointer; color: #334155;
+  }
+  .ch-btn.active-blue { border-color: #1d4ed8; background: #dbeafe; color: #1e3a8a; }
+  .ch-btn.active-green { border-color: #15803d; background: #dcfce7; color: #14532d; }
+  .ch-btn.active-amber { border-color: #b45309; background: #fef3c7; color: #78350f; }
+  .ch-btn.active-red { border-color: #b91c1c; background: #fee2e2; color: #7f1d1d; }
+
+  /* Total Box */
+  .total-box { background: #0f172a; color: #fff; padding: 16px; border-radius: 14px; margin: 16px 0; display: flex; justify-content: space-between; align-items: center; }
+  .total-label { font-size: 14px; opacity: 0.85; }
+  .total-amount { font-size: 24px; font-weight: 900; color: #4ade80; }
+
+  /* Action Buttons */
+  .btn {
+    width: 100%; padding: 15px; border: none; border-radius: 14px; font-size: 16px; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; text-align: center;
+  }
+  .btn-wa { background: #16a34a; color: #fff; box-shadow: 0 4px 10px rgba(22,163,74,0.3); }
+  .btn-primary { background: #1d4ed8; color: #fff; }
+  .btn-danger { background: #dc2626; color: #fff; }
+  .btn-outline { background: #fff; border: 2px solid var(--border); color: #1e293b; }
+  .btn-sm { padding: 10px 12px; font-size: 13px; border-radius: 10px; }
+
+  /* Queue Cards */
+  .filter-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 10px 0 14px; }
+  .f-btn { padding: 10px 4px; font-size: 12px; font-weight: 800; border-radius: 10px; border: 1px solid var(--border); background: #fff; cursor: pointer; }
+  .f-btn.active { background: #1e293b; color: #fff; border-color: #1e293b; }
+
+  .order-card { background: #fff; border-radius: 14px; padding: 14px; margin-bottom: 12px; border-left: 6px solid #eab308; box-shadow: 0 2px 5px rgba(0,0,0,0.06); }
+  .order-card.selesai { border-left-color: #16a34a; }
+  .order-card.diambil { border-left-color: #64748b; opacity: 0.85; }
+  .oc-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 6px; }
+  .oc-name { font-size: 17px; font-weight: 800; }
+  .oc-code { font-size: 12px; color: var(--muted); font-weight: 700; }
+  .badge { padding: 4px 8px; border-radius: 8px; font-size: 11px; font-weight: 800; text-transform: uppercase; }
+  .badge-proses { background: #fef3c7; color: #92400e; }
+  .badge-selesai { background: #dcfce7; color: #166534; }
+  .badge-diambil { background: #e2e8f0; color: #334155; }
+  .badge-unpaid { background: #fee2e2; color: #991b1b; }
+  .badge-paid { background: #dbeafe; color: #1e40af; }
+  .oc-detail { font-size: 14px; color: #334155; margin: 8px 0; background: #f8fafc; padding: 10px; border-radius: 10px; }
+  .oc-actions { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; }
+
+  /* Report Box */
+  .rekap-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px dashed #cbd5e1; font-size: 15px; }
+  .rekap-row.highlight { background: #dcfce7; padding: 12px; border-radius: 10px; border: none; font-weight: 800; color: #14532d; margin-top: 8px; }
+  .rekap-row.digital { background: #dbeafe; padding: 12px; border-radius: 10px; border: none; font-weight: 800; color: #1e3a8a; margin-top: 8px; }
+
+  /* Bottom Nav */
+  .bottom-nav {
+    position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 2px solid #e2e8f0;
+    display: grid; grid-template-columns: repeat(4, 1fr); max-width: 540px; margin: 0 auto; z-index: 50;
+  }
+  .nav-item {
+    padding: 10px 4px; text-align: center; border: none; background: none; cursor: pointer; color: #64748b; font-size: 12px; font-weight: 800;
+  }
+  .nav-item.active { color: #1d4ed8; background: #eff6ff; }
+  .nav-icon { font-size: 20px; display: block; margin-bottom: 2px; }
+
+  /* Modal */
+  .modal-backdrop {
+    display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.75); z-index: 100; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-box { background: #fff; border-radius: 20px; padding: 20px; width: 100%; max-width: 420px; max-height: 90vh; overflow-y: auto; text-align: center; }
+  .qris-img { width: 220px; height: 220px; object-fit: contain; border: 2px solid #e2e8f0; border-radius: 12px; margin: 12px auto; display: block; background: #f8fafc; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<div class="app-container">
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-top">
+      <div>
+        <div class="store-name" id="hdrStoreName">BERKAH LAUNDRY RENGASDENGKLOK</div>
+        <div class="store-addr" id="hdrStoreAddr">Jl. Raya Rengasdengklok, Amansari, Karawang</div>
+      </div>
+      <button class="btn-install" onclick="openModal('modalInstall')">+ Pasang di HP</button>
+    </div>
+    <div class="summary-grid">
+      <div class="sum-card">
+        <div class="sum-label">Laci Tunai</div>
+        <div class="sum-val" id="hdrTunai">Rp 0</div>
+      </div>
+      <div class="sum-card">
+        <div class="sum-label">Masuk Digital</div>
+        <div class="sum-val" id="hdrDigital">Rp 0</div>
+      </div>
+      <div class="sum-card">
+        <div class="sum-label">Cucian Aktif</div>
+        <div class="sum-val" id="hdrAktif">0 Nota</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 1: KASIR -->
+  <div id="tab-kasir" class="section active">
+    <div class="card">
+      <div class="card-title">1. Data Pelanggan & Cucian</div>
+      <div class="form-group">
+        <label>Nama Pelanggan *</label>
+        <input type="text" id="custName" placeholder="Contoh: Bu Siti / Pak Dedi">
+      </div>
+      <div class="form-group">
+        <label>Nomor WhatsApp Pelanggan *</label>
+        <input type="tel" id="custWa" placeholder="Contoh: 081234567890">
+      </div>
+      <div class="form-group">
+        <label>Pilih Jenis Layanan *</label>
+        <div class="service-grid" id="serviceGrid"></div>
+      </div>
+      <div class="form-group">
+        <label>Berat (Kg) atau Jumlah (Pcs) *</label>
+        <div class="qty-row">
+          <input type="number" id="orderQty" step="0.1" min="0" value="1" oninput="calculateTotal()">
+        </div>
+        <div class="quick-btns">
+          <button type="button" class="q-btn" onclick="addQty(0.5)">+0.5</button>
+          <button type="button" class="q-btn" onclick="addQty(1)">+1</button>
+          <button type="button" class="q-btn" onclick="addQty(3)">+3</button>
+          <button type="button" class="q-btn" onclick="addQty(5)">+5</button>
+          <button type="button" class="q-btn reset" onclick="setQty(0)">Reset</button>
+        </div>
+      </div>
+      <div class="choice-row two">
+        <div class="form-group">
+          <label>Jumlah Potong Baju</label>
+          <input type="number" id="pieceCount" placeholder="Misal: 12">
+        </div>
+        <div class="form-group">
+          <label>Nomor Rak / Keranjang</label>
+          <input type="text" id="rackNo" placeholder="Misal: Rak A1">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Estimasi Selesai</label>
+        <div class="choice-row" id="estGroup">
+          <button type="button" class="ch-btn" onclick="selectEst('Hari Ini', this)">Hari Ini</button>
+          <button type="button" class="ch-btn active-blue" onclick="selectEst('Besok', this)">Besok</button>
+          <button type="button" class="ch-btn" onclick="selectEst('2 Hari Lagi', this)">2 Hari Lagi</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">2. Pembayaran & Nota WhatsApp</div>
+      <div class="form-group">
+        <label>Status Pembayaran</label>
+        <div class="choice-row" id="payStatusGroup">
+          <button type="button" class="ch-btn active-green" onclick="selectPayStatus('Lunas', this)">Lunas</button>
+          <button type="button" class="ch-btn" onclick="selectPayStatus('DP', this)">DP Sebagian</button>
+          <button type="button" class="ch-btn" onclick="selectPayStatus('Bayar Nanti', this)">Bayar Nanti</button>
+        </div>
+      </div>
+
+      <div id="dpBox" class="form-group hidden">
+        <label>Nominal Uang Muka / DP (Rp)</label>
+        <input type="number" id="dpAmount" placeholder="Masukkan nominal DP" oninput="calculateTotal()">
+        <div style="margin-top:6px; font-weight:700; color:#b91c1c;" id="sisaTagihanText">Sisa Tagihan: Rp 0</div>
+      </div>
+
+      <div id="payMethodBox" class="form-group">
+        <label>Metode Pembayaran</label>
+        <div class="choice-row two" id="payMethodGroup">
+          <button type="button" class="ch-btn active-green" onclick="selectPayMethod('Tunai', this)">TUNAI (Cash)</button>
+          <button type="button" class="ch-btn" onclick="selectPayMethod('Digital', this)">DIGITAL (QRIS/WA)</button>
+        </div>
+      </div>
+
+      <div class="total-box">
+        <div>
+          <div class="total-label">Total Harga Cucian</div>
+          <div style="font-size:12px; color:#94a3b8;" id="selectedServiceSummary">-</div>
+        </div>
+        <div class="total-amount" id="totalDisplay">Rp 0</div>
+      </div>
+
+      <button type="button" class="btn btn-wa" onclick="saveAndSendWA()">
+        SIMPAN & KIRIM NOTA KE WA
+      </button>
+    </div>
+  </div>
+
+  <!-- TAB 2: ANTREAN -->
+  <div id="tab-antrean" class="section">
+    <div class="card" style="padding:12px;">
+      <input type="text" id="searchOrder" placeholder="Cari nama pelanggan atau kode nota..." oninput="renderOrders()">
+      <div class="filter-bar">
+        <button class="f-btn active" onclick="setFilter('Semua', this)">Semua</button>
+        <button class="f-btn" onclick="setFilter('Proses', this)">Proses</button>
+        <button class="f-btn" onclick="setFilter('Siap Diambil', this)">Siap Ambil</button>
+        <button class="f-btn" onclick="setFilter('Belum Lunas', this)">Blm Lunas</button>
+      </div>
+    </div>
+    <div id="orderList"></div>
+  </div>
+
+  <!-- TAB 3: KAS & LAPORAN BOS -->
+  <div id="tab-laporan" class="section">
+    <div class="card">
+      <div class="card-title">Catat Pengeluaran Harian (Laci)</div>
+      <div class="form-group">
+        <label>Keperluan Belanja (Gas, Sabun, Plastik, dll)</label>
+        <input type="text" id="expNote" placeholder="Contoh: Beli Gas LPG 3kg">
+      </div>
+      <div class="form-group">
+        <label>Nominal Pengeluaran (Rp)</label>
+        <input type="number" id="expAmount" placeholder="Contoh: 22000">
+      </div>
+      <button type="button" class="btn btn-danger" onclick="addExpense()">+ CATAT PENGELUARAN TUNAI</button>
+      <div id="todayExpenseList" style="margin-top:12px;"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Rekap Setoran Kasir Hari Ini</div>
+      <div class="rekap-row">
+        <span>Order Masuk Hari Ini</span>
+        <strong id="repOrderCount">0 Nota</strong>
+      </div>
+      <div class="rekap-row">
+        <span>Pemasukan Tunai (Lunas + DP)</span>
+        <strong id="repCashIn">Rp 0</strong>
+      </div>
+      <div class="rekap-row">
+        <span>Pengeluaran Tunai Hari Ini</span>
+        <strong style="color:#b91c1c;" id="repCashOut">- Rp 0</strong>
+      </div>
+      <div class="rekap-row highlight">
+        <span>UANG FISIK WAJIB DI LACI</span>
+        <span id="repDrawerCash">Rp 0</span>
+      </div>
+      <div class="rekap-row digital">
+        <span>MASUK DIGITAL / QRIS (Ke Bos)</span>
+        <span id="repDigitalIn">Rp 0</span>
+      </div>
+      <div class="rekap-row" style="margin-top:8px;">
+        <span>Total Piutang Belum Lunas (Semua)</span>
+        <strong style="color:#b91c1c;" id="repUnpaidTotal">Rp 0</strong>
+      </div>
+
+      <div style="margin-top:16px; display:grid; gap:10px;">
+        <button type="button" class="btn btn-wa" onclick="sendBossReport()">
+          KIRIM LAPORAN TUTUP TOKO KE WA BOS
+        </button>
+        <button type="button" class="btn btn-outline" onclick="exportCSV()">
+          Download Laporan Excel (CSV)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 4: PENGATURAN -->
+  <div id="tab-pengaturan" class="section">
+    <div class="card">
+      <div class="card-title">Identitas Toko & Rekening Digital</div>
+      <div class="form-group">
+        <label>Nama Usaha Laundry</label>
+        <input type="text" id="setStoreName">
+      </div>
+      <div class="form-group">
+        <label>Alamat Toko</label>
+        <input type="text" id="setStoreAddr">
+      </div>
+      <div class="form-group">
+        <label>No. WhatsApp Pemilik / Bos (Untuk Laporan)</label>
+        <input type="tel" id="setBossWa" placeholder="Contoh: 081234567890">
+      </div>
+      <div class="form-group">
+        <label>Info E-Wallet / Rekening Transfer</label>
+        <textarea id="setDigitalInfo" rows="2" placeholder="DANA / GoPay / BCA: 0812xxxx a.n. Nama Pemilik"></textarea>
+      </div>
+      <div class="form-group">
+        <label>Upload Gambar QRIS Toko (Opsional)</label>
+        <input type="file" accept="image/*" onchange="handleQrisUpload(event)">
+        <img id="previewQrisSetting" class="qris-img hidden" alt="Preview QRIS">
+      </div>
+      <button type="button" class="btn btn-primary" onclick="saveSettings()">SIMPAN PENGATURAN TOKO</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Daftar Layanan & Harga</div>
+      <div id="serviceEditorList"></div>
+      <div style="margin-top:12px; padding-top:12px; border-top:1px solid #e2e8f0;">
+        <label>Tambah Layanan Baru</label>
+        <div class="choice-row two" style="margin-bottom:8px;">
+          <input type="text" id="newSrvName" placeholder="Nama Layanan">
+          <input type="number" id="newSrvPrice" placeholder="Harga (Rp)">
+        </div>
+        <div class="choice-row two">
+          <select id="newSrvUnit">
+            <option value="kg">Per Kg</option>
+            <option value="pcs">Per Pcs</option>
+          </select>
+          <button type="button" class="btn btn-primary btn-sm" onclick="addNewService()">+ Tambah</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Keamanan Data (Backup & Restore)</div>
+      <div style="display:grid; gap:10px;">
+        <button type="button" class="btn btn-outline" onclick="backupJSON()">Download File Backup Data</button>
+        <div>
+          <label style="font-size:13px;">Pulihkan Data dari File Backup:</label>
+          <input type="file" accept=".json" onchange="restoreJSON(event)">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <div class="bottom-nav">
+    <button class="nav-item active" onclick="switchTab('kasir', this)">
+      <span class="nav-icon">🧾</span>Kasir
+    </button>
+    <button class="nav-item" onclick="switchTab('antrean', this)">
+      <span class="nav-icon">🧺</span>Antrean
+    </button>
+    <button class="nav-item" onclick="switchTab('laporan', this)">
+      <span class="nav-icon">💰</span>Kas & Bos
+    </button>
+    <button class="nav-item" onclick="switchTab('pengaturan', this)">
+      <span class="nav-icon">⚙️</span>Pengaturan
+    </button>
+  </div>
+</div>
+
+<!-- MODAL QRIS DIGITAL -->
+<div id="modalQris" class="modal-backdrop">
+  <div class="modal-box">
+    <h3 style="font-size:19px; font-weight:800; color:#1e3a8a;">Pembayaran Digital / QRIS</h3>
+    <p style="font-size:14px; color:#475569; margin-top:4px;">Tunjukkan layar ini ke pelanggan untuk scan QRIS atau transfer:</p>
+    <div style="background:#eff6ff; padding:10px; border-radius:12px; margin-top:10px;">
+      <div style="font-size:13px; color:#1e40af; font-weight:700;">Nominal yang Harus Dibayar:</div>
+      <div style="font-size:24px; font-weight:900; color:#1d4ed8;" id="modalQrisAmount">Rp 0</div>
+    </div>
+    <img id="modalQrisImg" class="qris-img" alt="QRIS Toko">
+    <div id="modalNoQrisMsg" class="hidden" style="padding:16px; background:#fef3c7; border-radius:12px; margin:12px 0; font-size:13px; color:#92400e;">
+      Gambar QRIS belum diunggah di menu Pengaturan. Silakan gunakan nomor rekening/e-wallet di bawah ini:
+    </div>
+    <div style="background:#f1f5f9; padding:10px; border-radius:10px; font-size:14px; font-weight:700; margin-bottom:14px;" id="modalDigitalText"></div>
+    <button type="button" class="btn btn-wa" onclick="closeModal('modalQris')">SUDAH DIBAYAR / TUTUP</button>
+  </div>
+</div>
+
+<!-- MODAL PELUNASAN -->
+<div id="modalSettle" class="modal-backdrop">
+  <div class="modal-box">
+    <h3 style="font-size:18px; font-weight:800;">Pelunasan Tagihan</h3>
+    <p style="font-size:14px; color:#475569; margin:8px 0;" id="settleInfoText"></p>
+    <div style="display:grid; gap:10px; margin-top:14px;">
+      <button type="button" class="btn btn-wa" onclick="confirmSettle('Tunai')">LUNAS VIA TUNAI (Cash)</button>
+      <button type="button" class="btn btn-primary" onclick="confirmSettle('Digital')">LUNAS VIA DIGITAL (QRIS/TF)</button>
+      <button type="button" class="btn btn-outline" onclick="closeModal('modalSettle')">Batal</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL CARA PASANG DI HP -->
+<div id="modalInstall" class="modal-backdrop">
+  <div class="modal-box" style="text-align:left;">
+    <h3 style="font-size:18px; font-weight:800; text-align:center; margin-bottom:10px;">Cara Pasang di Layar HP Android</h3>
+    <ol style="padding-left:20px; font-size:14px; line-height:1.6; color:#334155;">
+      <li>Buka link aplikasi ini menggunakan browser <strong>Google Chrome</strong> di HP kasir.</li>
+      <li>Ketuk ikon <strong>titik tiga (⋮)</strong> di pojok kanan atas Chrome.</li>
+      <li>Pilih menu <strong>"Tambahkan ke Layar utama"</strong> (atau <em>Install app</em>), lalu tekan <strong>Tambahkan</strong>.</li>
+      <li>Ikon aplikasi kasir akan langsung muncul di layar depan HP seperti aplikasi Play Store.</li>
+    </ol>
+    <button type="button" class="btn btn-primary" style="margin-top:16px;" onclick="closeModal('modalInstall')">SAYA MENGERTI</button>
+  </div>
+</div>
+
+<script>
+  const DEFAULT_DATA = {
+    settings: {
+      storeName: "BERKAH LAUNDRY RENGASDENGKLOK",
+      storeAddr: "Jl. Raya Rengasdengklok, Amansari, Karawang",
+      bossWa: "6281234567890",
+      digitalInfo: "DANA / GoPay / Transfer BCA: 0812-3456-7890 a.n. Berkah Laundry",
+      qrisImage: ""
+    },
+    services: [
+      { id: 1, name: "Cuci Setrika Reguler", price: 6000, unit: "kg" },
+      { id: 2, name: "Cuci Kering Lipat", price: 4500, unit: "kg" },
+      { id: 3, name: "Setrika Saja", price: 4000, unit: "kg" },
+      { id: 4, name: "Express 6 Jam", price: 10000, unit: "kg" },
+      { id: 5, name: "Bedcover / Selimut", price: 25000, unit: "pcs" }
+    ],
+    orders: [],
+    expenses: []
+  };
+
+  let appData = JSON.parse(localStorage.getItem("laundryAppV1")) || DEFAULT_DATA;
+  let selectedServiceId = appData.services[0]?.id || 1;
+  let selectedEst = "Besok";
+  let selectedPayStatus = "Lunas";
+  let selectedPayMethod = "Tunai";
+  let currentFilter = "Semua";
+  let settlingOrderId = null;
+
+  function saveData() {
+    localStorage.setItem("laundryAppV1", JSON.stringify(appData));
+    updateDashboard();
+  }
+
+  function formatRp(num) {
+    return "Rp " + (Number(num) || 0).toLocaleString("id-ID");
+  }
+
+  function formatWaNumber(raw) {
+    let clean = (raw || "").replace(/[^0-9]/g, "");
+    if (clean.startsWith("0")) clean = "62" + clean.slice(1);
+    return clean;
+  }
+
+  function getTodayStr() {
+    const d = new Date();
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+
+  function switchTab(tabName, el) {
+    document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+    document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+    document.getElementById("tab-" + tabName).classList.add("active");
+    el.classList.add("active");
+    if (tabName === "antrean") renderOrders();
+    if (tabName === "laporan") renderReport();
+    if (tabName === "pengaturan") loadSettingsForm();
+  }
+
+  function renderServices() {
+    const grid = document.getElementById("serviceGrid");
+    grid.innerHTML = "";
+    appData.services.forEach(srv => {
+      const div = document.createElement("div");
+      div.className = "srv-btn" + (srv.id === selectedServiceId ? " selected" : "");
+      div.innerHTML = `<div class="srv-name">${srv.name}</div><div class="srv-price">${formatRp(srv.price)} / ${srv.unit}</div>`;
+      div.onclick = () => {
+        selectedServiceId = srv.id;
+        renderServices();
+        calculateTotal();
+      };
+      grid.appendChild(div);
+    });
+  }
+
+  function addQty(val) {
+    const inp = document.getElementById("orderQty");
+    const cur = parseFloat(inp.value) || 0;
+    inp.value = Math.round((cur + val) * 10) / 10;
+    calculateTotal();
+  }
+
+  function setQty(val) {
+    document.getElementById("orderQty").value = val;
+    calculateTotal();
+  }
+
+  function selectEst(val, btn) {
+    selectedEst = val;
+    document.querySelectorAll("#estGroup .ch-btn").forEach(b => b.classList.remove("active-blue"));
+    btn.classList.add("active-blue");
+  }
+
+  function selectPayStatus(val, btn) {
+    selectedPayStatus = val;
+    document.querySelectorAll("#payStatusGroup .ch-btn").forEach(b => {
+      b.classList.remove("active-green", "active-amber", "active-red");
+    });
+    if (val === "Lunas") btn.classList.add("active-green");
+    if (val === "DP") btn.classList.add("active-amber");
+    if (val === "Bayar Nanti") btn.classList.add("active-red");
+
+    document.getElementById("dpBox").classList.toggle("hidden", val !== "DP");
+    document.getElementById("payMethodBox").classList.toggle("hidden", val === "Bayar Nanti");
+    calculateTotal();
+  }
+
+  function selectPayMethod(val, btn) {
+    selectedPayMethod = val;
+    document.querySelectorAll("#payMethodGroup .ch-btn").forEach(b => {
+      b.classList.remove("active-green", "active-blue");
+    });
+    if (val === "Tunai") {
+      btn.classList.add("active-green");
+    } else {
+      btn.classList.add("active-blue");
+      showQrisModal();
+    }
+  }
+
+  function calculateTotal() {
+    const srv = appData.services.find(s => s.id === selectedServiceId) || appData.services[0];
+    const qty = parseFloat(document.getElementById("orderQty").value) || 0;
+    const total = Math.round(srv.price * qty);
+    document.getElementById("totalDisplay").innerText = formatRp(total);
+    document.getElementById("selectedServiceSummary").innerText = `${srv.name} (${qty} ${srv.unit})`;
+
+    if (selectedPayStatus === "DP") {
+      const dp = parseFloat(document.getElementById("dpAmount").value) || 0;
+      const sisa = Math.max(0, total - dp);
+      document.getElementById("sisaTagihanText").innerText = "Sisa Tagihan: " + formatRp(sisa);
+    }
+    return total;
+  }
+
+  function showQrisModal(customAmount) {
+    const total = calculateTotal();
+    const payNow = customAmount !== undefined ? customAmount : (selectedPayStatus === "DP" ? (parseFloat(document.getElementById("dpAmount").value) || 0) : total);
+    document.getElementById("modalQrisAmount").innerText = formatRp(payNow);
+    document.getElementById("modalDigitalText").innerText = appData.settings.digitalInfo;
+
+    const img = document.getElementById("modalQrisImg");
+    const msg = document.getElementById("modalNoQrisMsg");
+    if (appData.settings.qrisImage) {
+      img.src = appData.settings.qrisImage;
+      img.classList.remove("hidden");
+      msg.classList.add("hidden");
+    } else {
+      img.classList.add("hidden");
+      msg.classList.remove("hidden");
+    }
+    openModal("modalQris");
+  }
+
+  function saveAndSendWA() {
+    const name = document.getElementById("custName").value.trim();
+    const waRaw = document.getElementById("custWa").value.trim();
+    const qty = parseFloat(document.getElementById("orderQty").value) || 0;
+    const pieces = document.getElementById("pieceCount").value.trim();
+    const rack = document.getElementById("rackNo").value.trim();
+
+    if (!name || !waRaw || qty <= 0) {
+      alert("Mohon isi Nama Pelanggan, Nomor WhatsApp, dan Berat/Jumlah cucian terlebih dahulu!");
+      return;
+    }
+
+    const srv = appData.services.find(s => s.id === selectedServiceId) || appData.services[0];
+    const total = calculateTotal();
+    let paidAmount = 0;
+    let remaining = total;
+
+    if (selectedPayStatus === "Lunas") {
+      paidAmount = total;
+      remaining = 0;
+    } else if (selectedPayStatus === "DP") {
+      paidAmount = parseFloat(document.getElementById("dpAmount").value) || 0;
+      remaining = Math.max(0, total - paidAmount);
+    }
+
+    const today = getTodayStr();
+    const code = "LDR-" + String(Date.now()).slice(-5);
+
+    const newOrder = {
+      id: Date.now(),
+      code,
+      date: today,
+      custName: name,
+      custWa: formatWaNumber(waRaw),
+      serviceName: srv.name,
+      unit: srv.unit,
+      qty,
+      pieces: pieces || "-",
+      rack: rack || "-",
+      est: selectedEst,
+      total,
+      payStatus: selectedPayStatus,
+      paidAmount,
+      remaining,
+      payMethod: selectedPayStatus === "Bayar Nanti" ? "-" : selectedPayMethod,
+      payments: paidAmount > 0 ? [{ date: today, amount: paidAmount, method: selectedPayMethod }] : [],
+      status: "Proses"
+    };
+
+    appData.orders.unshift(newOrder);
+    saveData();
+
+    // Format Pesan WA
+    let msg = `*NOTA DIGITAL - ${appData.settings.storeName}*
+`;
+    msg += `${appData.settings.storeAddr}
+`;
+    msg += `--------------------------------
+`;
+    msg += `No. Nota : *${newOrder.code}*
+`;
+    msg += `Tanggal  : ${newOrder.date}
+`;
+    msg += `Pelanggan: *${newOrder.custName}*
+`;
+    msg += `Layanan  : ${newOrder.serviceName}
+`;
+    msg += `Berat/Jml: ${newOrder.qty} ${newOrder.unit} (${newOrder.pieces} potong)
+`;
+    msg += `Lokasi Rak: ${newOrder.rack}
+`;
+    msg += `Est. Selesai: *${newOrder.est}*
+`;
+    msg += `--------------------------------
+`;
+    msg += `Total Harga : *${formatRp(newOrder.total)}*
+`;
+    msg += `Status Bayar: *${newOrder.payStatus}* ${newOrder.payMethod !== '-' ? '('+newOrder.payMethod+')' : ''}
+`;
+    if (newOrder.paidAmount > 0 && newOrder.remaining > 0) {
+      msg += `Sudah DP    : ${formatRp(newOrder.paidAmount)}
+`;
+    }
+    if (newOrder.remaining > 0) {
+      msg += `Sisa Tagihan: *${formatRp(newOrder.remaining)}*
+`;
+      msg += `
+_Pembayaran non-tunai dapat dikirim ke:_
+${appData.settings.digitalInfo}
+`;
+    }
+    msg += `--------------------------------
+`;
+    msg += `Terima kasih telah mempercayakan cucian Anda kepada kami!`;
+
+    // Reset Form
+    document.getElementById("custName").value = "";
+    document.getElementById("custWa").value = "";
+    document.getElementById("orderQty").value = "1";
+    document.getElementById("pieceCount").value = "";
+    document.getElementById("rackNo").value = "";
+    document.getElementById("dpAmount").value = "";
+    calculateTotal();
+
+    window.open(`https://wa.me/${newOrder.custWa}?text=${encodeURIComponent(msg)}`, "_blank");
+  }
+
+  function setFilter(f, btn) {
+    currentFilter = f;
+    document.querySelectorAll(".f-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    renderOrders();
+  }
+
+  function renderOrders() {
+    const list = document.getElementById("orderList");
+    const q = (document.getElementById("searchOrder").value || "").toLowerCase();
+    list.innerHTML = "";
+
+    const filtered = appData.orders.filter(o => {
+      const matchText = o.custName.toLowerCase().includes(q) || o.code.toLowerCase().includes(q);
+      if (!matchText) return false;
+      if (currentFilter === "Proses") return o.status === "Proses";
+      if (currentFilter === "Siap Diambil") return o.status === "Siap Diambil";
+      if (currentFilter === "Belum Lunas") return o.remaining > 0;
+      return true;
+    });
+
+    if (filtered.length === 0) {
+      list.innerHTML = `<div class="card" style="text-align:center; color:#64748b;">Belum ada data cucian pada kategori ini.</div>`;
+      return;
+    }
+
+    filtered.forEach(o => {
+      const card = document.createElement("div");
+      const statusCls = o.status === "Siap Diambil" ? "selesai" : (o.status === "Sudah Diambil" ? "diambil" : "");
+      card.className = "order-card " + statusCls;
+
+      const stBadge = o.status === "Proses" ? "badge-proses" : (o.status === "Siap Diambil" ? "badge-selesai" : "badge-diambil");
+      const payBadge = o.remaining > 0 ? `<span class="badge badge-unpaid">Sisa ${formatRp(o.remaining)}</span>` : `<span class="badge badge-paid">Lunas</span>`;
+
+      let actionsHtml = "";
+      if (o.status === "Proses") {
+        actionsHtml += `<button class="btn btn-wa btn-sm" onclick="notifyDone(${o.id})">✅ Kabari Selesai (WA)</button>`;
+      } else if (o.status === "Siap Diambil") {
+        actionsHtml += `<button class="btn btn-wa btn-sm" onclick="remindPickup(${o.id})">🔔 Ingatkan Ambil (WA)</button>`;
+      }
+
+      if (o.remaining > 0) {
+        actionsHtml += `<button class="btn btn-primary btn-sm" onclick="openSettle(${o.id})">💵 Lunasi Tagihan</button>`;
+      } else if (o.status !== "Sudah Diambil") {
+        actionsHtml += `<button class="btn btn-outline btn-sm" onclick="markTaken(${o.id})">📦 Tandai Diambil</button>`;
+      }
+
+      actionsHtml += `<button class="btn btn-outline btn-sm" style="color:#b91c1c;" onclick="deleteOrder(${o.id})">🗑️ Hapus</button>`;
+
+      card.innerHTML = `
+        <div class="oc-top">
+          <div>
+            <div class="oc-name">${o.custName}</div>
+            <div class="oc-code">${o.code} • ${o.date} • Rak: <strong>${o.rack}</strong></div>
+          </div>
+          <div style="text-align:right; display:flex; flex-direction:column; gap:4px; align-items:flex-end;">
+            <span class="badge ${stBadge}">${o.status}</span>
+            ${payBadge}
+          </div>
+        </div>
+        <div class="oc-detail">
+          <strong>${o.serviceName}</strong> — ${o.qty} ${o.unit} (${o.pieces} potong)<br>
+          Total: <strong>${formatRp(o.total)}</strong> | Est: ${o.est}
+        </div>
+        <div class="oc-actions">${actionsHtml}</div>
+      `;
+      list.appendChild(card);
+    });
+  }
+
+  function notifyDone(id) {
+    const o = appData.orders.find(x => x.id === id);
+    if (!o) return;
+    o.status = "Siap Diambil";
+    saveData();
+    renderOrders();
+
+    let msg = `Halo Kak *${o.custName}*,
+Cucian Anda di *${appData.settings.storeName}* dengan No. Nota *${o.code}* (${o.serviceName} - ${o.qty} ${o.unit}) sudah *SELESAI* dan siap diambil/diantar.
+`;
+    if (o.remaining > 0) {
+      msg += `
+Sisa tagihan: *${formatRp(o.remaining)}*
+Transfer/QRIS: ${appData.settings.digitalInfo}
+`;
+    } else {
+      msg += `
+Status Pembayaran: *LUNAS*
+`;
+    }
+    msg += `
+Terima kasih!`;
+    window.open(`https://wa.me/${o.custWa}?text=${encodeURIComponent(msg)}`, "_blank");
+  }
+
+  function remindPickup(id) {
+    const o = appData.orders.find(x => x.id === id);
+    if (!o) return;
+    let msg = `Halo Kak *${o.custName}*, sekadar mengingatkan bahwa cucian Anda (*${o.code}*) di *${appData.settings.storeName}* sudah selesai dan menunggu di *${o.rack}*.
+`;
+    if (o.remaining > 0) {
+      msg += `Sisa tagihan: *${formatRp(o.remaining)}*.
+`;
+    }
+    msg += `Silakan diambil kapan saja ya Kak. Terima kasih!`;
+    window.open(`https://wa.me/${o.custWa}?text=${encodeURIComponent(msg)}`, "_blank");
+  }
+
+  function openSettle(id) {
+    const o = appData.orders.find(x => x.id === id);
+    if (!o) return;
+    settlingOrderId = id;
+    document.getElementById("settleInfoText").innerText = `Pelunasan atas nama ${o.custName} (${o.code}) sebesar ${formatRp(o.remaining)}`;
+    openModal("modalSettle");
+  }
+
+  function confirmSettle(method) {
+    const o = appData.orders.find(x => x.id === settlingOrderId);
+    if (!o) return;
+    const today = getTodayStr();
+    o.payments.push({ date: today, amount: o.remaining, method });
+    o.paidAmount += o.remaining;
+    o.remaining = 0;
+    o.payStatus = "Lunas";
+    o.payMethod = method;
+    closeModal("modalSettle");
+    saveData();
+    renderOrders();
+    if (method === "Digital") {
+      showQrisModal(o.payments[o.payments.length - 1].amount);
+    }
+  }
+
+  function markTaken(id) {
+    const o = appData.orders.find(x => x.id === id);
+    if (!o) return;
+    o.status = "Sudah Diambil";
+    saveData();
+    renderOrders();
+  }
+
+  function deleteOrder(id) {
+    if (!confirm("Yakin ingin menghapus data nota ini?")) return;
+    appData.orders = appData.orders.filter(x => x.id !== id);
+    saveData();
+    renderOrders();
+  }
+
+  function addExpense() {
+    const note = document.getElementById("expNote").value.trim();
+    const amount = parseFloat(document.getElementById("expAmount").value) || 0;
+    if (!note || amount <= 0) {
+      alert("Isi keterangan dan nominal pengeluaran dengan benar!");
+      return;
+    }
+    appData.expenses.unshift({
+      id: Date.now(),
+      date: getTodayStr(),
+      note,
+      amount
+    });
+    document.getElementById("expNote").value = "";
+    document.getElementById("expAmount").value = "";
+    saveData();
+    renderReport();
+  }
+
+  function deleteExpense(id) {
+    appData.expenses = appData.expenses.filter(e => e.id !== id);
+    saveData();
+    renderReport();
+  }
+
+  function calculateTodayMetrics() {
+    const today = getTodayStr();
+    let cashIn = 0;
+    let digitalIn = 0;
+    let orderCount = 0;
+    let unpaidTotal = 0;
+    let activeCount = 0;
+
+    appData.orders.forEach(o => {
+      if (o.date === today) orderCount++;
+      if (o.status !== "Sudah Diambil") activeCount++;
+      unpaidTotal += (o.remaining || 0);
+
+      (o.payments || []).forEach(p => {
+        if (p.date === today) {
+          if (p.method === "Tunai") cashIn += p.amount;
+          if (p.method === "Digital") digitalIn += p.amount;
+        }
+      });
+    });
+
+    let cashOut = 0;
+    appData.expenses.forEach(e => {
+      if (e.date === today) cashOut += e.amount;
+    });
+
+    return {
+      today,
+      orderCount,
+      cashIn,
+      cashOut,
+      drawerCash: cashIn - cashOut,
+      digitalIn,
+      unpaidTotal,
+      activeCount
+    };
+  }
+
+  function updateDashboard() {
+    document.getElementById("hdrStoreName").innerText = appData.settings.storeName;
+    document.getElementById("hdrStoreAddr").innerText = appData.settings.storeAddr;
+    const m = calculateTodayMetrics();
+    document.getElementById("hdrTunai").innerText = formatRp(m.drawerCash);
+    document.getElementById("hdrDigital").innerText = formatRp(m.digitalIn);
+    document.getElementById("hdrAktif").innerText = m.activeCount + " Nota";
+  }
+
+  function renderReport() {
+    const m = calculateTodayMetrics();
+    document.getElementById("repOrderCount").innerText = m.orderCount + " Nota";
+    document.getElementById("repCashIn").innerText = formatRp(m.cashIn);
+    document.getElementById("repCashOut").innerText = "- " + formatRp(m.cashOut);
+    document.getElementById("repDrawerCash").innerText = formatRp(m.drawerCash);
+    document.getElementById("repDigitalIn").innerText = formatRp(m.digitalIn);
+    document.getElementById("repUnpaidTotal").innerText = formatRp(m.unpaidTotal);
+
+    const expList = document.getElementById("todayExpenseList");
+    const todayExps = appData.expenses.filter(e => e.date === m.today);
+    expList.innerHTML = todayExps.map(e => `
+      <div style="display:flex; justify-content:space-between; align-items:center; padding:8px; background:#fef2f2; border-radius:8px; margin-bottom:6px; font-size:14px;">
+        <span>${e.note}</span>
+        <div>
+          <strong style="color:#b91c1c; margin-right:8px;">${formatRp(e.amount)}</strong>
+          <button onclick="deleteExpense(${e.id})" style="border:none; background:none; color:#64748b; font-weight:bold; cursor:pointer;">✕</button>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  function sendBossReport() {
+    const m = calculateTodayMetrics();
+    const todayExps = appData.expenses.filter(e => e.date === m.today);
+    let expDetail = todayExps.length > 0
+      ? todayExps.map(e => `- ${e.note}: ${formatRp(e.amount)}`).join("
+")
+      : "- Tidak ada pengeluaran";
+
+    let msg = `*LAPORAN TUTUP TOKO HARIAN*
+`;
+    msg += `*${appData.settings.storeName}*
+`;
+    msg += `Tanggal: ${m.today}
+`;
+    msg += `================================
+`;
+    msg += `Order Masuk Hari Ini : *${m.orderCount} Nota*
+`;
+    msg += `Cucian Aktif di Toko : *${m.activeCount} Nota*
+
+`;
+    msg += `*1. RINCIAN UANG TUNAI (LACI)*
+`;
+    msg += `Pemasukan Tunai  : ${formatRp(m.cashIn)}
+`;
+    msg += `Pengeluaran Tunai: - ${formatRp(m.cashOut)}
+`;
+    msg += `UANG WAJIB SETOR : *${formatRp(m.drawerCash)}*
+
+`;
+    msg += `*2. MASUK DIGITAL / QRIS*
+`;
+    msg += `Total Transfer/QRIS: *${formatRp(m.digitalIn)}*
+
+`;
+    msg += `*3. CATATAN PENGELUARAN HARI INI*
+${expDetail}
+
+`;
+    msg += `*4. TOTAL PIUTANG BELUM LUNAS*
+`;
+    msg += `Total Sisa Tagihan: *${formatRp(m.unpaidTotal)}*
+`;
+    msg += `================================
+`;
+    msg += `_Dikirim otomatis dari Aplikasi Kasir Laundry_`;
+
+    const bossPhone = formatWaNumber(appData.settings.bossWa);
+    window.open(`https://wa.me/${bossPhone}?text=${encodeURIComponent(msg)}`, "_blank");
+  }
+
+  function exportCSV() {
+    let csv = "Kode Nota,Tanggal,Pelanggan,No WA,Layanan,Jumlah,Satuan,Potong,Rak,Total,Terbayar,Sisa,Status Bayar,Metode,Status Cucian
+";
+    appData.orders.forEach(o => {
+      csv += `"${o.code}","${o.date}","${o.custName}","${o.custWa}","${o.serviceName}",${o.qty},"${o.unit}","${o.pieces}","${o.rack}",${o.total},${o.paidAmount},${o.remaining},"${o.payStatus}","${o.payMethod}","${o.status}"
+`;
+    });
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `Laporan_Laundry_${getTodayStr()}.csv`;
+    a.click();
+  }
+
+  function loadSettingsForm() {
+    document.getElementById("setStoreName").value = appData.settings.storeName;
+    document.getElementById("setStoreAddr").value = appData.settings.storeAddr;
+    document.getElementById("setBossWa").value = appData.settings.bossWa;
+    document.getElementById("setDigitalInfo").value = appData.settings.digitalInfo;
+
+    const prev = document.getElementById("previewQrisSetting");
+    if (appData.settings.qrisImage) {
+      prev.src = appData.settings.qrisImage;
+      prev.classList.remove("hidden");
+    }
+
+    const list = document.getElementById("serviceEditorList");
+    list.innerHTML = appData.services.map((s, idx) => `
+      <div style="display:flex; gap:6px; align-items:center; margin-bottom:8px;">
+        <input type="text" value="${s.name}" onchange="updateService(${idx}, 'name', this.value)" style="flex:2; padding:8px; font-size:14px;">
+        <input type="number" value="${s.price}" onchange="updateService(${idx}, 'price', this.value)" style="flex:1; padding:8px; font-size:14px;">
+        <button onclick="removeService(${idx})" style="padding:8px 10px; background:#fee2e2; color:#b91c1c; border:none; border-radius:8px; font-weight:bold;">✕</button>
+      </div>
+    `).join("");
+  }
+
+  function handleQrisUpload(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(evt) {
+      appData.settings.qrisImage = evt.target.result;
+      const prev = document.getElementById("previewQrisSetting");
+      prev.src = evt.target.result;
+      prev.classList.remove("hidden");
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function updateService(idx, field, val) {
+    appData.services[idx][field] = field === "price" ? (parseFloat(val) || 0) : val;
+    saveData();
+    renderServices();
+  }
+
+  function removeService(idx) {
+    if (appData.services.length <= 1) return alert("Minimal harus ada 1 layanan!");
+    appData.services.splice(idx, 1);
+    saveData();
+    loadSettingsForm();
+    renderServices();
+  }
+
+  function addNewService() {
+    const name = document.getElementById("newSrvName").value.trim();
+    const price = parseFloat(document.getElementById("newSrvPrice").value) || 0;
+    const unit = document.getElementById("newSrvUnit").value;
+    if (!name || price <= 0) return alert("Isi nama dan harga layanan!");
+    appData.services.push({ id: Date.now(), name, price, unit });
+    document.getElementById("newSrvName").value = "";
+    document.getElementById("newSrvPrice").value = "";
+    saveData();
+    loadSettingsForm();
+    renderServices();
+  }
+
+  function saveSettings() {
+    appData.settings.storeName = document.getElementById("setStoreName").value.trim() || DEFAULT_DATA.settings.storeName;
+    appData.settings.storeAddr = document.getElementById("setStoreAddr").value.trim() || DEFAULT_DATA.settings.storeAddr;
+    appData.settings.bossWa = document.getElementById("setBossWa").value.trim();
+    appData.settings.digitalInfo = document.getElementById("setDigitalInfo").value.trim();
+    saveData();
+    alert("Pengaturan toko berhasil disimpan!");
+  }
+
+  function backupJSON() {
+    const blob = new Blob([JSON.stringify(appData, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `Backup_Kasir_Laundry_${getTodayStr()}.json`;
+    a.click();
+  }
+
+  function restoreJSON(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(evt) {
+      try {
+        const parsed = JSON.parse(evt.target.result);
+        if (parsed.settings && parsed.services) {
+          appData = parsed;
+          saveData();
+          renderServices();
+          loadSettingsForm();
+          alert("Data berhasil dipulihkan!");
+        } else {
+          alert("Format file backup tidak valid.");
+        }
+      } catch (err) {
+        alert("Gagal membaca file backup.");
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  function openModal(id) { document.getElementById(id).classList.add("open"); }
+  function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+  // Init
+  renderServices();
+  calculateTotal();
+  updateDashboard();
+</script>
+</body>
+</html>
